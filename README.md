@@ -2,6 +2,8 @@
 
 ## [Open the live web page](https://az9713.github.io/tinyASR-demo/)
 
+Also as a web page: [how this demo was built](https://az9713.github.io/tinyASR-demo/journey.html), with the problems, fixes and measurements.
+
 [![The demo after one question. Bars compare 1.8 s of speech with 0.08 s for greedy and 0.12 s for beam 4.](screenshot.png)](https://az9713.github.io/tinyASR-demo/)
 
 This page shows what [TinyASR](https://github.com/dkaraush/tinyasr) can do. TinyASR is a small, free speech-to-text engine that runs on the processor of your own computer. You speak, TinyASR writes the words, a small AI model answers, and your computer reads the answer aloud. All of this happens inside one browser tab. Your voice is not sent to a server.
@@ -168,7 +170,7 @@ The most useful next step is to save the recordings. Without them, nobody can ch
 
 The spoken voice is a voice of your own computer. The page does not listen while it speaks. The AI model is small and makes mistakes, so do not trust its answers.
 
-The story of the work, with the problems and fixes, is in [JOURNEY-NOTES.md](JOURNEY-NOTES.md).
+The story of the work, with the problems and fixes, is in the [journey notes](https://az9713.github.io/tinyASR-demo/journey.html) ([Markdown version](JOURNEY-NOTES.md)).
 
 ## Licences of the included parts
 

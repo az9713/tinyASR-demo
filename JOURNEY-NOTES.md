@@ -2,23 +2,27 @@
 
 How this demo was built, with the problems on the way. The results and what they mean are in the [README](README.md). "The user" is the person who asked for the demo and spoke the test sentences. An AI agent (Claude Code) wrote the code and these notes.
 
-## 2026-12-30
+## Choice and first version, 2026-12-30
 - Goal: showcase TinyASR (greedy and beam 4). Ideas compared: The Fork, Wall of Voices, private voice inbox. The user chose a live voice assistant that works offline, with a small AI model as the brain.
 - Spike 1 (Node, one thread, Windows voice clips): events arrive as documented, all 6 clips transcribed correctly in both modes ("Antigravity" as "anti-gravity"). Live speed only 1.5 to 2.8 times real time, so the browser version uses 4 threads.
 - Brain: Qwen3.5-0.8B (Apache 2.0). Qwen2.5-0.5B was no faster on this PC (4.6 against 4.9 tokens per second), so the larger model stayed.
 - First full run worked. Problems fixed: markdown in replies, the test clip started before the previous turn ended, the mode comparison blocked the ears (4 passes, now 2, and none over 20 s of audio).
 - Offline test passed: server stopped, Chrome set to Offline, 3 turns answered with voice.
-- Slow: 2 to 5 tokens per second. The graphics chip stayed at its idle clock while the processor was overloaded by other programs. Not solved, needs a quiet PC.
+
+## The search for the delay
+- Slow: 2 to 5 tokens per second. The graphics chip stayed at its idle clock while the processor was overloaded by other programs. Later that day, with fewer programs running, it reached 11 to 23 tokens per second.
 - Change after that: speech now also starts at a comma after 40 characters, because one reply waited 14.8 s for its first full stop. The same question then took 5.4 s.
 - Fixed: the browser kept showing old app files after an edit; `sw.js` now asks the server first.
 - Cost: no paid services.
 - The user pointed out that the reply delay may hide how TinyASR performs. The old number did not include TinyASR at all. Each turn now shows TinyASR's own work time, and the delay is named "AI and voice delay".
 - Measured with the AI model off and the PC less busy: whole-turn transcription took 79, 228, 100 ms (greedy) and 113, 313, 164 ms (beam 4). Live listening ran at 2.0 to 2.7 times real time.
+
+## Showing the speed of TinyASR
 - Built: speed bars on one scale (you spoke, greedy, beam 4) before the AI reply, and a start with TinyASR only while the AI model loads. TinyASR was listening 1.5 s after the click with the files already stored; the AI model needed 7 to 14 s.
 - Fixed: the newest bars were hidden behind the bottom panel. The local server hung in its minimized window, so it now runs without a window.
 - The user asked for a control to start over. "Start over" clears the conversation, the AI model's memory of it and any running reply, then listens again. The models stay loaded. Late words from the old turn are dropped by a session number.
 
-## Real microphone test, 2026-12-30 (from the user's messages and screenshots)
+## Real microphone test, 2026-12-30
 - "Hello": heard, and the spoken reply was audible.
 - "What is the capital of France?": correct text. Spoke 1.8 s, greedy 0.08 s (22x), beam 4 0.12 s (15x), same words. AI model: first word 0.27 s, 19 tokens per second. AI and voice delay 0.8 s. Live number 8.1 (too high, it counts silence).
 - "I was wondering if you could" + pause: the first try was sent as a turn (spoke 1.8 s, greedy 0.23 s, beam 4 0.26 s, same words, AI and voice delay 1.2 s), probably because the pause was over 2.5 s. Second try: end-of-turn estimate 0.13, still listening, text ended with three dots.
