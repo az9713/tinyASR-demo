@@ -131,7 +131,7 @@ We said or showed these things during the work, and they were wrong:
 - It writes text while you speak, with capital letters, question marks and numbers ("$25").
 - It can tell a pause from the end of a turn. This is important for a voice assistant.
 - It is fast enough that the AI model and the voice cause most of the delay. That delay was 0.8 to 1.4 s, after TinyASR had finished.
-- It can work offline. An earlier version answered three spoken questions with the local server stopped and Chrome set to Offline.
+- It can work offline. An earlier version answered three spoken questions with the local server stopped and Chrome set to Offline. The published page also reloaded and answered a question with Chrome set to Offline. A test with Wi-Fi turned off is still missing.
 
 **These tests do not show** how accurate TinyASR is in general, that beam 4 is better or worse than greedy, or that TinyASR beats other engines such as Whisper or Parakeet. This demo does not run those engines.
 
