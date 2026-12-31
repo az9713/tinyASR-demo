@@ -168,6 +168,8 @@ The most useful next step is to save the recordings. Without them, nobody can ch
 
 The spoken voice is a voice of your own computer. The page does not listen while it speaks. The AI model is small and makes mistakes, so do not trust its answers.
 
+The story of the work, with the problems and fixes, is in [JOURNEY-NOTES.md](JOURNEY-NOTES.md).
+
 ## Licences of the included parts
 
 - TinyASR engine and speech model: Apache 2.0, `engine/LICENSE`. The microphone code in `app.js` comes from the TinyASR web demo.
