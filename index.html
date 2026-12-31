@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Airplane Mode: a voice assistant that needs no internet</title>
+<link rel="icon" href="data:,">
+<style>
+:root { --bg: #0f172a; --card: #1e293b; --line: #334155; --text: #e2e8f0; --soft: #cbd5e1; --muted: #94a3b8; --beam: #2dd4bf; --greedy: #fb923c; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100dvh; display: grid; grid-template-rows: auto 1fr; background: var(--bg); color: var(--text); font: 17px/1.55 "Segoe UI", system-ui, sans-serif; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 24px; }
+header b { font-weight: 600; }
+#net { padding: 2px 12px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); font-size: 14px; }
+[data-net=off] #net { border-color: var(--beam); color: var(--beam); }
+main { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 24px 24px; display: flex; flex-direction: column; min-height: 0; }
+h1 { margin: 12vh 0 16px; font-size: clamp(34px, 6vw, 56px); line-height: 1.08; font-weight: 600; letter-spacing: -.02em; text-wrap: balance; }
+#intro p { max-width: 56ch; color: var(--soft); }
+button { font: inherit; font-weight: 600; color: var(--bg); background: var(--beam); border: 0; border-radius: 10px; padding: 12px 22px; cursor: pointer; }
+a { color: var(--beam); }
+button:disabled { opacity: .5; cursor: wait; }
+button:focus-visible, input:focus-visible + span { outline: 2px solid var(--text); outline-offset: 3px; }
+.load { margin: 0 0 24px; } #loading { margin-top: 18vh; }
+.load div { display: flex; justify-content: space-between; } .load span { color: var(--muted); font-variant-numeric: tabular-nums; }
+progress { appearance: none; width: 100%; height: 6px; border: 0; border-radius: 3px; overflow: hidden; background: var(--card); }
+progress::-webkit-progress-bar { background: var(--card); } progress::-webkit-progress-value { background: var(--beam); } progress::-moz-progress-bar { background: var(--beam); }
+#error { margin: 0 0 16px; padding: 12px 16px; border-radius: 10px; background: #451a1a; color: #fecaca; }
+#talk { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+#log { flex: 1; padding: 8px 0 24px; }
+.turn { scroll-margin-bottom: 340px; /* the dock covers the bottom */ padding: 20px 0; border-bottom: 1px solid var(--card); }
+.turn p { margin: 0; } .you { font-size: 24px; line-height: 1.4; } .it { margin-top: 14px !important; color: var(--soft); }
+.race { margin: 14px 0 10px; } .race div { display: grid; grid-template-columns: 5.5em 1fr 4.5em 7em; align-items: center; min-height: 34px; font-variant-numeric: tabular-nums; }
+.race span:nth-child(2) { height: 18px; min-width: 3px; border-radius: 3px; background: currentColor; } .race span:nth-child(n+3) { text-align: right; } .race span:nth-child(4) { font-weight: 600; }
+.voice { color: var(--muted); } .race .greedy { color: var(--greedy); } .race .beam { color: var(--beam); }
+@media (max-width: 560px) { .race div { grid-template-columns: 5.4em 1fr 3.4em 5.6em; font-size: 15px; } } .it:empty::before { content: "…"; color: var(--muted); }
+.speed, .ears, .note { font-size: 14px; color: var(--muted); } .speed { margin-top: 8px !important; }
+.modes p { margin-top: 8px; color: var(--soft); }
+.modes i { font-style: normal; font-weight: 600; margin-right: 8px; } .greedy i { color: var(--greedy); } .beam i { color: var(--beam); }
+mark { background: none; color: inherit; text-decoration: underline 2px; text-underline-offset: 4px; } .greedy mark { color: var(--greedy); } .beam mark { color: var(--beam); }
+#dock { position: sticky; bottom: 0; padding: 16px 0 20px; background: var(--bg); border-top: 1px solid var(--line); }
+#live { min-height: 1.55em; font-size: 20px; color: var(--soft); }
+#wave { width: 100%; height: 56px; display: block; margin: 8px 0; }
+.row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+#state { min-width: 6em; font-weight: 600; } .buttons { display: flex; gap: 10px; } .buttons button { padding: 8px 16px; background: var(--card); color: var(--text); } #reset { background: none; box-shadow: inset 0 0 0 1px var(--line); }
+fieldset { display: flex; margin: 0; padding: 3px; border: 1px solid var(--line); border-radius: 10px; }
+fieldset input { position: absolute; opacity: 0; } fieldset span { display: block; padding: 5px 14px; border-radius: 7px; color: var(--muted); cursor: pointer; }
+fieldset input:checked + span { background: var(--card); color: var(--text); }
+dl { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 14px 0 0; font-size: 14px; color: var(--muted); } dl div { display: flex; gap: 8px; align-items: center; } dd { margin: 0; color: var(--soft); font-variant-numeric: tabular-nums; } dd progress { width: 72px; }
+</style>
+</head>
+<body data-state="off">
+<header><b>Airplane Mode</b><span id="net" role="status"></span></header>
+<main>
+  <p id="error" role="alert" hidden></p>
+  <section id="intro">
+    <h1>A voice assistant that needs no internet</h1>
+    <p>It listens, thinks and speaks inside this browser tab. Your voice does not leave this computer.</p>
+    <p>You can talk after a 36 MB download. The AI model that answers is about 500 MB more, and it loads while you talk. After that, turn off your Wi-Fi and keep talking.</p>
+    <button id="start">Start and allow the microphone</button>
+    <p>Speech recognition by <a href="https://github.com/dkaraush/tinyasr">TinyASR</a>. <a href="https://github.com/az9713/tinyASR-demo">Code and test results</a>.</p>
+  </section>
+  <section id="loading" hidden>
+    <div class="load" id="load-asr"><div>Ears: TinyASR, English <span>Waiting</span></div><progress value="0"></progress></div>
+  </section>
+  <section id="talk" hidden>
+    <div id="log" aria-live="polite"></div>
+    <div id="dock">
+      <div class="load" id="load-llm"><div>TinyASR is ready. The AI model that answers is loading <span>Waiting</span></div><progress value="0"></progress></div>
+      <div id="live"></div>
+      <canvas id="wave" aria-hidden="true"></canvas>
+      <div class="row">
+        <span id="state" role="status"></span>
+        <fieldset aria-label="How TinyASR writes the final text, from your next turn">
+          <label><input type="radio" name="beam" value="1"><span>Greedy</span></label>
+          <label><input type="radio" name="beam" value="4" checked><span>Beam 4</span></label>
+        </fieldset>
+        <div class="buttons"><button id="reset" title="Clear the conversation and listen again">Start over</button><button id="cut" title="Space bar">Send now</button></div>
+      </div>
+      <dl>
+        <div><dt>Finished speaking?</dt><dd><progress id="eou" value="0"></progress></dd><dd id="eou-p"></dd></div>
+        <div><dt>AI and voice delay</dt><dd id="lag"></dd></div>
+        <div><dt>Voice</dt><dd id="voice"></dd></div>
+        <div><dt>Graphics chip</dt><dd id="gpu"></dd></div>
+      </dl>
+    </div>
+  </section>
+</main>
+<template id="turn"><article class="turn"><p class="you"></p><div class="race"></div><p class="note"></p><div class="modes"></div><p class="ears"></p><p class="it"></p><p class="speed"></p></article></template>
+<script src="app.js"></script>
+</body>
+</html>
